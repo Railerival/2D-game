@@ -41,7 +41,7 @@ class Game:
     def main(self) -> None:
 
         self.world_map.create_collision_rects(self.camera_x, self.camera_y)
-        self.world_map.create_doors()
+        self.world_map.create_doors()#
 
         while True:
 
@@ -59,20 +59,20 @@ class Game:
             del_y = -(self.camera_y - self.old_camera_y)
 
             self.player.player_hitbox_move(del_x, del_y)
-            check = self.player.hitbox.collidelist(self.world_map.collision_rects) #checks if there is collision
-            for door in self.world_map.doors:
-                if self.player.hitbox.colliderect(door.door_rect):
-                    door_event = True
-                    self.player.reset_hit_box(del_x, del_y) #need to check this
-                    self.world_map.del_doors()
-                    self.world_map.del_map_rect() #delete doors and rects
-                    self.current_map = door.target_map #new map assigned
-                    self.world_map.load_map(self.current_map) 
-                    break
-                else:
-                    door_event = False
-            else:
-                self.player.reset_hit_box(del_x, del_y)
+            check = self.player.hitbox.collidelist(self.world_map.collision_rects)
+            for door_obj in self.world_map.door_list:#
+                if self.player.hitbox.colliderect(door_obj.door_rect):#
+                    door_event = True#
+                    self.player.reset_hit_box(del_x, del_y) #
+                    self.world_map.del_doors() #
+                    self.world_map.del_map_rect() #
+                    self.current_map = door_obj.target_map #
+                    self.world_map.load_map(self.current_map) #
+                    break #
+                else: #
+                    door_event = False #
+            else: #
+                self.player.reset_hit_box(del_x, del_y) # 
 
             if check == -1:
                 self.collide = False
@@ -87,8 +87,8 @@ class Game:
                 for index, rect in enumerate(self.world_map.collision_rects):
                     new_rect = rect.move(-del_x, -del_y)
                     self.world_map.collision_rects[index] = new_rect
-                for door in self.world_map.doors:
-                    door.door_rect = door.door_rect.move(-del_x, -del_y)
+                for door_obj in self.world_map.door_list:
+                    door_obj.door_rect = door_obj.door_rect.move(-del_x, -del_y)
 
             self.world_map.draw_map(self.camera_x, self.camera_y, self.DISPLAY_SURF)
             self.DISPLAY_SURF.blit(self.player.current_entity_img, self.player.player_rect)
@@ -97,18 +97,18 @@ class Game:
             misc.display_debug(f"(camx = {self.camera_x}, camy = {self.camera_y})", y=35)
             misc.display_debug(f"collision {check=}", y=60)
             misc.display_debug("FPS = " + str(self.clock.tick(game_settings.FPS)), y=85)
-            misc.display_debug("door_event = " + str(door_event), y=85)
-            if door_event == True:
-                misc.display_debug("door_evevnt = " + str(door_event), y=85)
-                #time.sleep(2)
+            misc.display_debug("door_event = " + str(door_event), y=85) #
+            if door_event == True: #
+                misc.display_debug("door_evevnt = " + str(door_event), y=85) #
+                #time.sleep(2) #
                 
             # un comment this if u want to check the rect drawn
             for rect in self.world_map.collision_rects:
                 pygame.draw.rect(self.DISPLAY_SURF, (255, 0, 0), rect, 2)
             pygame.draw.rect(self.DISPLAY_SURF, (255, 0, 0), self.player.hitbox, 2)
             pygame.display.update()
-            for door in self.world_map.doors:
-                pygame.draw.rect(self.DISPLAY_SURF, (0, 0, 255), door.door_rect, 2)
+            for door_obj in self.world_map.door_list: #
+                pygame.draw.rect(self.DISPLAY_SURF, (0, 0, 255), door_obj.door_rect, 2) #
                 
 
 if __name__ == "__main__":

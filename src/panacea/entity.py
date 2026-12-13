@@ -4,7 +4,15 @@ from . import game_settings
 
 
 class Entity:
-    def __init__(self, entity_up_loc: str, entity_down_loc: str, entity_left_loc: str, entity_right_loc: str, entity_speed: int = 5, entity_size: int = 48):
+    def __init__(
+            self,
+            entity_up_loc: str,
+            entity_down_loc: str,
+            entity_left_loc: str,
+            entity_right_loc: str,
+            entity_speed: int = 5,
+            entity_size: int = 48
+    ):
 
         self.entity_speed = entity_speed
         self.entity_size = entity_size
@@ -22,7 +30,13 @@ class Entity:
 
 class Player(Entity):
     def __init__(self):
-        super().__init__("player-up.png", "player-down.png", "player-left.png", "player-right.png")
+        # NOTE: Might want to extract these to make the variables shorter
+        super().__init__(
+            "player-up.png",
+            "player-down.png",
+            "player-left.png",
+            "player-right.png"
+        )
         self.player_rect = self.current_entity_img.get_rect()
         self.player_rect.center = (game_settings.WINDOW_WIDTH // 2, game_settings.WINDOW_HEIGHT // 2)
         self.hitbox = pygame.Rect(game_settings.WINDOW_WIDTH // 2 - self.entity_size // 2 + 10, game_settings.WINDOW_HEIGHT // 2 - self.entity_size // 2 + 18, 28, 28)

@@ -1,6 +1,16 @@
 import pygame
+import logging
+import sys
 
 from . import entity, game_settings, map, misc
+
+logging.basicConfig(
+    level = logging.DEBUG,
+    filename = "main_log.log",
+    filemode = "w", 
+    format = "[%(asctime)s] %(levelname)s [%(name)s.%(funcName)s:%(lineno)d] %(message)s",
+    datefmt = "%d/%b/%Y %H:%M:%S",
+    stream = sys.stdout)
 
 class Game:
     def __init__(self):
@@ -16,28 +26,30 @@ class Game:
         self.player = entity.Player()
         self.world_map = map.Map(self.camera_x, self.camera_y)
         self.world_map.load_map(self.current_map)
-        self.collide = False
+        self.collide : int
 
     def handle_keys(self) -> None:
         """Handles Keys - changes the offset and current player image"""
-
-        # TODO: Logging for handling keys.
         key = pygame.key.get_pressed()
         if key[pygame.K_s] or key[pygame.K_DOWN]:
             self.camera_y -= self.player.entity_speed
             self.player.current_entity_img = self.player.entity_surf_down
+            logging.info("`DOWN/S` key pressed")
 
         if key[pygame.K_w] or key[pygame.K_UP]:
             self.camera_y += self.player.entity_speed
             self.player.current_entity_img = self.player.entity_surf_up
+            logging.info("`UP/W` key pressed")
 
         if key[pygame.K_d] or key[pygame.K_RIGHT]:
             self.camera_x -= self.player.entity_speed
             self.player.current_entity_img = self.player.entity_surf_right
+            logging.info("`RIGHT/D` key pressed")
 
         if key[pygame.K_a] or key[pygame.K_LEFT]:
             self.camera_x += self.player.entity_speed
             self.player.current_entity_img = self.player.entity_surf_left
+            logging.info("`LEFT/A` key pressed")
 
     def main(self) -> None:
 
@@ -60,10 +72,10 @@ class Game:
             del_y = -(self.camera_y - self.old_camera_y)
 
             self.player.player_hitbox_move(del_x, del_y)
-            # TODO: Logging for each collision.
-            check = self.player.hitbox.collidelist(self.world_map.collision_rects)
+            self.collide = self.player.hitbox.collidelist(self.world_map.collision_rects)
             for door_obj in self.world_map.door_list:
                 if self.player.hitbox.colliderect(door_obj.door_rect):
+                    logging.info(f"player collided with Door - {door_obj}")
                     door_event = True
                     self.player.reset_hit_box(del_x, del_y)
                     self.world_map.del_doors()
@@ -75,23 +87,10 @@ class Game:
                     door_event = False
             else:
                 self.player.reset_hit_box(del_x, del_y)
-
-            # NOTE: this can be refactored as
-            # `self.collide = check != -1`
-            # and since you're checking it right away, you might also get rif of `check`
-            # and make it stright into `self.collide` or just `collide`
-            # reducing this to
-            # if self.collide != -1: 
-            #   self.camera... etc
-            if check == -1:
-                self.collide = False
-            else:
-                self.collide = True
-
-            if self.collide:
+                
+            if self.collide != -1:
                 self.camera_x = self.old_camera_x
                 self.camera_y = self.old_camera_y
-
             else:
                 for index, rect in enumerate(self.world_map.collision_rects):
                     new_rect = rect.move(-del_x, -del_y)

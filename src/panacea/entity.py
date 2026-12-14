@@ -30,7 +30,6 @@ class Entity:
 
 class Player(Entity):
     def __init__(self):
-        # NOTE: Might want to extract these to make the variables shorter
         super().__init__(
             "player-up.png",
             "player-down.png",
@@ -39,7 +38,10 @@ class Player(Entity):
         )
         self.player_rect = self.current_entity_img.get_rect()
         self.player_rect.center = (game_settings.WINDOW_WIDTH // 2, game_settings.WINDOW_HEIGHT // 2)
-        self.hitbox = pygame.Rect(game_settings.WINDOW_WIDTH // 2 - self.entity_size // 2 + 10, game_settings.WINDOW_HEIGHT // 2 - self.entity_size // 2 + 18, 28, 28)
+        self.player_hitbox_x = game_settings.WINDOW_WIDTH // 2 - self.entity_size // 2 + 10
+        self.player_hitbox_y = game_settings.WINDOW_HEIGHT // 2 - self.entity_size // 2 + 18
+        self.player_hitbox_width = self.player_hitbox_height = 28
+        self.hitbox = pygame.Rect(self.player_hitbox_x, self.player_hitbox_y, self.player_hitbox_width, self.player_hitbox_height)
 
     def player_hitbox_move(self, del_x: int, del_y: int) -> None:
         """move the player hitbox"""

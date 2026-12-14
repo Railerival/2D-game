@@ -1,8 +1,15 @@
 import pygame
-
 import pytmx
-
+import logging
 from . import game_settings
+
+logging.basicConfig(
+    level = logging.DEBUG,
+    filename = "main_log.log",
+    filemode = "w", 
+    format = "[%(asctime)s] %(levelname)s [%(name)s.%(funcName)s:%(lineno)d] %(message)s",
+    datefmt = "%d/%b/%Y %H:%M:%S",
+    stream = sys.stdout)
 
 class Map:
     def __init__(self, camera_x: int, camera_y: int) -> None:
@@ -11,11 +18,15 @@ class Map:
         self.tmx_data: pytmx.TiledMap
         self.camera_x = camera_x
         self.camera_y = camera_y
-        # TODO: Add logging for all the attributes of the map
+        logging.debug(f"collision_rects : {collision_rects}")
+        logging.debug(f"door_list : {door_list}")
+        logging.debug(f"camera_x : {camera_x}")
+        logging.debug(f"camera_y : {camera_y}")
+
 
     def load_map(self, mapname: str):
         self.tmx_data = pytmx.util_pygame.load_pygame(str(game_settings.ASSETS / mapname))
-        # TODO: add logging for the map load
+        logging.info(f"{mapname} was loaded")
 
     def create_collision_rects(self, camera_x: int, camera_y: int) -> None:
         self.del_map_rect()
@@ -25,12 +36,10 @@ class Map:
                     if gid != 0:
                         rect = pygame.Rect(x * self.tmx_data.tilewidth * game_settings.SCALE+ camera_x, y * self.tmx_data.tileheight * game_settings.SCALE + camera_y, self.tmx_data.tilewidth * game_settings.SCALE, self.tmx_data.tileheight * game_settings.SCALE)#there is issue in this math
                         self.collision_rects.append(rect)
-        # TODO: Add logging for the creation of each rect
+        
 
-    def create_doors(self) -> None:
+    def add_doors(self) -> None:
         """creates and appends door object to doors list"""
-        # NOTE: This might be better if renamed to something like `add_doors`
-        # since creating the door belongs to `Door` class.
         door_layer = self.tmx_data.get_layer_by_name("Door Layer")
         # TODO: Figure out why this is an int, where it should be a Layer type
         # Probably should consider switching away from Pytmx or looking for an updated fork
@@ -39,7 +48,7 @@ class Map:
             target_map = obj.properties["target"]
             door = Door(self, obj.x, obj.y, obj.width, obj.height, spawn_coords, target_map)
             self.door_list.append(door)
-            # TODO: Add logging for each door created 
+            logging.info("door was created")
             # print(dir(obj))
             # print(obj.x)
             # print(obj.y)
@@ -48,12 +57,12 @@ class Map:
             # print(obj.properties) #{'spawn_x': 0, 'spawn_y': 0, 'target': 'Assets/revised_ground_floor_map.tmx'}
 
     def del_doors(self) -> None:
-        # TODO: Logging for all deleted doors
         self.door_list.clear()
+        logging.info("door was deleted")
 
     def del_map_rect(self) -> None:
-        # TODO: Logging for all deleted rects
         self.collision_rects.clear()
+        logging.info("all rects from the map were deleted")
 
     def draw_map(
         self,
@@ -61,7 +70,6 @@ class Map:
         camera_y: int,
         DISPLAY_SURF: pygame.Surface
     ) -> None:
-        # TODO: Logging for each drawn layer
         for layer in self.tmx_data.visible_layers:
             if hasattr(layer, "tiles"):
                 for x, y, gid in layer:
@@ -69,7 +77,7 @@ class Map:
                     if tile:
                         tile = pygame.transform.scale(tile, (self.tmx_data.tilewidth * game_settings.SCALE, self.tmx_data.tileheight * game_settings.SCALE))
                         DISPLAY_SURF.blit(tile, ((x * self.tmx_data.tilewidth * game_settings.SCALE + camera_x), (y * self.tmx_data.tileheight * game_settings.SCALE + camera_y)))
-
+                        logging.debug("layer created")
 
 class Door:
     def __init__(
@@ -79,7 +87,7 @@ class Door:
         door_y: int,
         door_width: int, 
         door_height: int,
-        spawn_coords: tuple[int, int], # NOTE: Might have to check this type
+        spawn_coords: tuple[int, int], # NOTE: Might have to check this type, i think this should be the type because its like a coordinate
         target_map: str
     ):
         self.door_x = door_x 

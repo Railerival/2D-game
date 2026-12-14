@@ -21,6 +21,7 @@ class Game:
     def handle_keys(self) -> None:
         """Handles Keys - changes the offset and current player image"""
 
+        # TODO: Logging for handling keys.
         key = pygame.key.get_pressed()
         if key[pygame.K_s] or key[pygame.K_DOWN]:
             self.camera_y -= self.player.entity_speed
@@ -41,7 +42,7 @@ class Game:
     def main(self) -> None:
 
         self.world_map.create_collision_rects(self.camera_x, self.camera_y)
-        self.world_map.create_doors()#
+        self.world_map.create_doors()
 
         while True:
 
@@ -59,21 +60,29 @@ class Game:
             del_y = -(self.camera_y - self.old_camera_y)
 
             self.player.player_hitbox_move(del_x, del_y)
+            # TODO: Logging for each collision.
             check = self.player.hitbox.collidelist(self.world_map.collision_rects)
-            for door_obj in self.world_map.door_list:#
-                if self.player.hitbox.colliderect(door_obj.door_rect):#
-                    door_event = True#
-                    self.player.reset_hit_box(del_x, del_y) #
-                    self.world_map.del_doors() #
-                    self.world_map.del_map_rect() #
-                    self.current_map = door_obj.target_map #
-                    self.world_map.load_map(self.current_map) #
-                    break #
-                else: #
-                    door_event = False #
-            else: #
-                self.player.reset_hit_box(del_x, del_y) # 
+            for door_obj in self.world_map.door_list:
+                if self.player.hitbox.colliderect(door_obj.door_rect):
+                    door_event = True
+                    self.player.reset_hit_box(del_x, del_y)
+                    self.world_map.del_doors()
+                    self.world_map.del_map_rect()
+                    self.current_map = door_obj.target_map
+                    self.world_map.load_map(self.current_map)
+                    break
+                else:
+                    door_event = False
+            else:
+                self.player.reset_hit_box(del_x, del_y)
 
+            # NOTE: this can be refactored as
+            # `self.collide = check != -1`
+            # and since you're checking it right away, you might also get rif of `check`
+            # and make it stright into `self.collide` or just `collide`
+            # reducing this to
+            # if self.collide != -1: 
+            #   self.camera... etc
             if check == -1:
                 self.collide = False
             else:
@@ -97,18 +106,16 @@ class Game:
             misc.display_debug(f"(camx = {self.camera_x}, camy = {self.camera_y})", y=35)
             misc.display_debug(f"collision {check=}", y=60)
             misc.display_debug("FPS = " + str(self.clock.tick(game_settings.FPS)), y=85)
-            misc.display_debug("door_event = " + str(door_event), y=85) #
-            if door_event == True: #
-                misc.display_debug("door_evevnt = " + str(door_event), y=85) #
-                #time.sleep(2) #
+            misc.display_debug("door_event = " + str(door_event), y=85)
+            if door_event == True:
+                misc.display_debug("door_evevnt = " + str(door_event), y=85)
                 
-            # un comment this if u want to check the rect drawn
             for rect in self.world_map.collision_rects:
                 pygame.draw.rect(self.DISPLAY_SURF, (255, 0, 0), rect, 2)
             pygame.draw.rect(self.DISPLAY_SURF, (255, 0, 0), self.player.hitbox, 2)
             pygame.display.update()
-            for door_obj in self.world_map.door_list: #
-                pygame.draw.rect(self.DISPLAY_SURF, (0, 0, 255), door_obj.door_rect, 2) #
+            for door_obj in self.world_map.door_list:
+                pygame.draw.rect(self.DISPLAY_SURF, (0, 0, 255), door_obj.door_rect, 2)
                 
 
 if __name__ == "__main__":

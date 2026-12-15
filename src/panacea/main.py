@@ -1,16 +1,14 @@
 import pygame
 import logging
-import sys
 
 from . import entity, game_settings, map, misc
 
 logging.basicConfig(
-    level = logging.DEBUG,
+    level = logging.INFO,
     filename = "main_log.log",
     filemode = "w", 
     format = "[%(asctime)s] %(levelname)s [%(name)s.%(funcName)s:%(lineno)d] %(message)s",
-    datefmt = "%d/%b/%Y %H:%M:%S",
-    stream = sys.stdout)
+    datefmt = "%d/%b/%Y %H:%M:%S")
 
 class Game:
     def __init__(self):
@@ -54,7 +52,7 @@ class Game:
     def main(self) -> None:
 
         self.world_map.create_collision_rects(self.camera_x, self.camera_y)
-        self.world_map.create_doors()
+        self.world_map.add_doors()
 
         while True:
 
@@ -103,7 +101,7 @@ class Game:
 
             misc.display_debug(f"(o_camx = {self.old_camera_x}, o_camy = {self.old_camera_y})")
             misc.display_debug(f"(camx = {self.camera_x}, camy = {self.camera_y})", y=35)
-            misc.display_debug(f"collision {check=}", y=60)
+            misc.display_debug(f"collision {self.collide = }", y=60)
             misc.display_debug("FPS = " + str(self.clock.tick(game_settings.FPS)), y=85)
             misc.display_debug("door_event = " + str(door_event), y=85)
             if door_event == True:

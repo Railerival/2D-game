@@ -1,16 +1,15 @@
 import pygame
 import logging
-
+import sys
 pygame.init()
 font = pygame.font.Font(None, 30)
 
 logging.basicConfig(
-    level = logging.DEBUG,
-    filename = "main_log.log",
+    level = logging.INFO,
+    filename = "misc_log.log",
     filemode = "w", 
     format = "[%(asctime)s] %(levelname)s [%(name)s.%(funcName)s:%(lineno)d] %(message)s",
-    datefmt = "%d/%b/%Y %H:%M:%S",
-    stream = sys.stdout)
+    datefmt = "%d/%b/%Y %H:%M:%S")
     
 def display_debug(info: str, y: int = 10, x: int = 10):
     surface = pygame.display.get_surface()

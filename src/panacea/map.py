@@ -4,12 +4,11 @@ import logging
 from . import game_settings
 
 logging.basicConfig(
-    level = logging.DEBUG,
-    filename = "main_log.log",
+    level = logging.INFO,
+    filename = "map_log.log",
     filemode = "w", 
     format = "[%(asctime)s] %(levelname)s [%(name)s.%(funcName)s:%(lineno)d] %(message)s",
-    datefmt = "%d/%b/%Y %H:%M:%S",
-    stream = sys.stdout)
+    datefmt = "%d/%b/%Y %H:%M:%S")
 
 class Map:
     def __init__(self, camera_x: int, camera_y: int) -> None:
@@ -18,10 +17,10 @@ class Map:
         self.tmx_data: pytmx.TiledMap
         self.camera_x = camera_x
         self.camera_y = camera_y
-        logging.debug(f"collision_rects : {collision_rects}")
-        logging.debug(f"door_list : {door_list}")
-        logging.debug(f"camera_x : {camera_x}")
-        logging.debug(f"camera_y : {camera_y}")
+        logging.debug(f"collision_rects : {self.collision_rects}")
+        logging.debug(f"door_list : {self.door_list}")
+        logging.debug(f"camera_x : {self.camera_x}")
+        logging.debug(f"camera_y : {self.camera_y}")
 
 
     def load_map(self, mapname: str):
